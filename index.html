@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>DCE DAHARI</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Segoe UI',sans-serif;background:#f0f4f8;min-height:100vh;font-size:15px}
+.screen{display:none;padding:16px;max-width:900px;margin:0 auto}
+.screen.active{display:block}
+.header{background:#1e3a8a;color:#fff;padding:16px;text-align:center;border-radius:10px;margin-bottom:20px}
+.header h1{font-size:18px;font-weight:600}
+.header h2{font-size:16px;font-weight:500}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:16px}
+.btn{width:100%;padding:14px;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-primary{background:#1e3a8a;color:#fff}
+.btn-success{background:#10b981;color:#fff}
+.btn-default{background:#e2e8f0;color:#1e293b}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:active:not(:disabled){transform:scale(.98)}
+input[type=text]{width:100%;padding:12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:15px;margin-top:6px}
+input[type=text]:focus{outline:none;border-color:#1e3a8a}
+label{font-weight:500;color:#374151;font-size:14px}
+.progress-wrap{background:#e2e8f0;border-radius:20px;height:22px;margin-bottom:16px;overflow:hidden}
+.progress-bar{background:#10b981;height:100%;border-radius:20px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;transition:width .3s}
+.sets-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:600px){.sets-grid{grid-template-columns:1fr}}
+.carte{background:#fff;border:3px solid #e2e8f0;border-radius:12px;padding:12px;cursor:pointer;transition:.2s;position:relative}
+.carte:active{transform:scale(.98)}
+.carte.selected{border-color:#10b981;background:#f0fdf4;box-shadow:0 0 16px rgba(16,185,129,.25)}
+.carte.sq{border-color:#f59e0b;background:#fffbeb}
+.carte.sq.selected{border-color:#10b981;background:#f0fdf4}
+.carte-title{text-align:center;font-weight:700;color:#1e3a8a;font-size:14px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #f1f5f9}
+.carte.sq .carte-title{color:#92400e}
+.attr{margin-bottom:8px;padding:7px 8px;border-left:3px solid #3b82f6;background:#f8fafc;border-radius:4px}
+.attr-img{width:100%;height:70px;object-fit:cover;border-radius:4px;margin:4px 0;background:#f1f5f9}
+.attr-name{font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:2px}
+.attr-val{font-size:13px;font-weight:600;color:#1e293b}
+.nav-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.form-group{margin-bottom:16px}
+.radio-group label{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:8px;margin-bottom:6px;cursor:pointer;font-weight:400;font-size:14px}
+.radio-group input[type=radio]{accent-color:#1e3a8a;width:16px;height:16px;flex-shrink:0}
+.radio-group label:has(input:checked){border-color:#1e3a8a;background:#eff6ff}
+textarea{width:100%;padding:10px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;min-height:80px;font-family:inherit;resize:vertical}
+textarea:focus{outline:none;border-color:#1e3a8a}
+.check-wrap{background:#fff3cd;padding:16px;border-left:4px solid #ffc107;border-radius:8px;margin-bottom:16px}
+.check-wrap label{display:flex;align-items:flex-start;gap:10px;font-weight:400;font-size:14px;cursor:pointer}
+.check-wrap input{accent-color:#1e3a8a;width:18px;height:18px;flex-shrink:0;margin-top:2px}
+.alert{background:#dcfce7;border:1px solid #86efac;color:#166534;padding:12px 16px;border-radius:8px;margin-bottom:12px;font-size:14px}
+.set-title{text-align:center;color:#1e3a8a;font-weight:700;font-size:16px;margin-bottom:6px}
+.set-sub{text-align:center;color:#64748b;font-size:13px;margin-bottom:14px}
+hr{border:none;border-top:1px solid #f1f5f9;margin:14px 0}
+h3{font-size:16px;color:#1e3a8a;margin-bottom:10px}
+p{color:#374151;line-height:1.6;margin-bottom:10px;font-size:14px}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-offline{background:#fef3c7;color:#92400e}
+.success-icon{font-size:48px;text-align:center;margin:16px 0}
+</style>
+</head>
+<body>
+
+<!-- 1. INTRO -->
+<div id="screen-intro" class="screen active">
+  <div style="text-align:center;padding:8px 0 12px">
+    <img src="images/DAHARI.png" height="48" onerror="this.style.display='none'" alt="DAHARI">
+    <div style="margin-top:6px;font-size:12px"><span class="badge badge-offline">📴 Mode hors-ligne</span></div>
+  </div>
+  <div class="header"><h1>DCE DAHARI — Enquête AMP Anjouan</h1></div>
+  <div class="card">
+    <h3>Introduction</h3>
+    <p>Cette enquête porte sur la perception de la gouvernance locale et de la co-construction des petites réserves permanentes.</p>
+    <p>Vos réponses sont précieuses pour mieux intégrer les politiques de conservation de la biodiversité marine dans l'amélioration du bien-être et la lutte contre la pauvreté.</p>
+    <p>Toutes les réponses sont <strong>anonymes et confidentielles</strong>.</p>
+    <p style="font-style:italic;color:#64748b">Les données seront utilisées uniquement à des fins de recherche scientifique.</p>
+  </div>
+  <div class="check-wrap">
+    <label><input type="checkbox" id="consent" onchange="checkConsent()">
+    J'ai lu et compris ces informations et j'accepte volontairement de participer à cette enquête</label>
+  </div>
+  <button class="btn btn-primary" id="btn-start" onclick="goTo('sociodem')" disabled>Commencer l'enquête →</button>
+</div>
+
+<!-- 2. SOCIODEM -->
+<div id="screen-sociodem" class="screen">
+  <div class="header"><h2>Informations Générales</h2></div>
+  <div class="card">
+    <div class="form-group">
+      <label>Nom de l'enquêteur</label>
+      <input type="text" id="enqueteur" placeholder="Entrez le nom" oninput="checkSociodem()">
+    </div>
+    <div class="form-group">
+      <label>ID Pêcheur</label>
+      <input type="text" id="pecheur" placeholder="Identifiant unique" oninput="checkSociodem()">
+    </div>
+  </div>
+  <button class="btn btn-success" id="btn-sociodem" onclick="goTo('explication')" disabled>Passer aux explications →</button>
+</div>
+
+<!-- 3. EXPLICATION -->
+<div id="screen-explication" class="screen">
+  <div class="header"><h2>Explication de l'exercice</h2></div>
+  <div class="card">
+    <p>Nous allons vous présenter <strong>plusieurs scénarios hypothétiques</strong> concernant la gestion de l'AMP.</p>
+    <p>Pour chaque situation, vous devrez <strong>choisir le programme que vous préférez</strong> parmi les options proposées.</p>
+    <p>Chaque option contient <strong>5 caractéristiques</strong> :</p>
+    <ul style="margin:8px 0 8px 20px;color:#374151;font-size:14px;line-height:2">
+      <li>Restrictions de pêche</li>
+      <li>Surveillance participative</li>
+      <li>Infrastructure</li>
+      <li>Équité</li>
+      <li>Coût de surveillance (FC/mois)</li>
+    </ul>
+    <p>Il n'y a pas de bonne ou mauvaise réponse. Choisissez selon <strong>vos préférences personnelles</strong>.</p>
+  </div>
+  <button class="btn btn-primary" onclick="startChoices()">Commencer les scénarios →</button>
+</div>
+
+<!-- 4. CHOIX -->
+<div id="screen-choices" class="screen">
+  <div class="header"><h2>Quel scénario préférez-vous ?</h2></div>
+  <div class="progress-wrap"><div class="progress-bar" id="progress-bar">0%</div></div>
+  <div class="set-title" id="set-title">Scénario 1 sur 10</div>
+  <div class="set-sub">Appuyez sur la carte de votre choix</div>
+  <div class="sets-grid" id="cartes-container"></div>
+  <div class="nav-row">
+    <button class="btn btn-default" onclick="prevSet()">← Précédent</button>
+    <button class="btn btn-success" id="btn-next" onclick="nextSet()">Suivant →</button>
+  </div>
+</div>
+
+<!-- 5. DIFFICULTES -->
+<div id="screen-difficultes" class="screen">
+  <div class="header"><h2>Questions supplémentaires</h2></div>
+  <div class="card">
+    <div class="form-group">
+      <label>1. Comment avez-vous trouvé la compréhension des scénarios ?</label>
+      <div class="radio-group" style="margin-top:8px">
+        <label><input type="radio" name="comprehension" value="1"> Très facile</label>
+        <label><input type="radio" name="comprehension" value="2"> Facile</label>
+        <label><input type="radio" name="comprehension" value="3"> Moyen</label>
+        <label><input type="radio" name="comprehension" value="4"> Difficile</label>
+        <label><input type="radio" name="comprehension" value="5"> Très difficile</label>
+      </div>
+    </div>
+    <hr>
+    <div class="form-group">
+      <label>2. Avez-vous eu des difficultés à choisir entre les options ?</label>
+      <div class="radio-group" style="margin-top:8px">
+        <label><input type="radio" name="difficulte" value="1"> Aucune difficulté</label>
+        <label><input type="radio" name="difficulte" value="2"> Peu de difficultés</label>
+        <label><input type="radio" name="difficulte" value="3"> Quelques difficultés</label>
+        <label><input type="radio" name="difficulte" value="4"> Beaucoup de difficultés</label>
+      </div>
+    </div>
+    <hr>
+    <div class="form-group">
+      <label>3. Les scénarios vous semblaient-ils réalistes ?</label>
+      <div class="radio-group" style="margin-top:8px">
+        <label><input type="radio" name="realisme" value="1"> Oui, tout à fait</label>
+        <label><input type="radio" name="realisme" value="2"> Plutôt oui</label>
+        <label><input type="radio" name="realisme" value="3"> Plutôt non</label>
+        <label><input type="radio" name="realisme" value="4"> Non, pas du tout</label>
+      </div>
+    </div>
+    <hr>
+    <div class="form-group">
+      <label>4. Stratégie de choix utilisée ?</label>
+      <div class="radio-group" style="margin-top:8px">
+        <label><input type="radio" name="strategie" value="1"> J'ai tout lu attentivement</label>
+        <label><input type="radio" name="strategie" value="2"> Je me suis concentré sur 1-2 attributs</label>
+        <label><input type="radio" name="strategie" value="3"> J'ai souvent choisi le statu quo</label>
+        <label><input type="radio" name="strategie" value="4"> J'ai choisi au hasard</label>
+      </div>
+    </div>
+    <hr>
+    <div class="form-group">
+      <label>5. Commentaires libres (facultatif)</label>
+      <textarea id="commentaires" placeholder="Toute remarque sur l'enquête..."></textarea>
+    </div>
+  </div>
+  <button class="btn btn-success" id="btn-valider" onclick="valider()" disabled>Terminer et enregistrer ✓</button>
+</div>
+
+<!-- 6. MERCI -->
+<div id="screen-merci" class="screen">
+  <div class="header"><h2>✓ Merci pour votre participation</h2></div>
+  <div class="success-icon">✅</div>
+  <div class="card">
+    <div class="alert">Enquête enregistrée avec succès sur cette tablette.</div>
+    <p>Vos réponses contribueront à améliorer la gestion des Aires Marines Protégées à Anjouan.</p>
+    <p>Vous pouvez maintenant remettre la tablette à l'enquêteur.</p>
+  </div>
+  <button class="btn btn-success" onclick="exportCSV()" style="margin-bottom:10px">⬇ Exporter les données (CSV)</button>
+  <button class="btn btn-default" onclick="newSurvey()">Commencer une nouvelle enquête</button>
+</div>
+
+<script>
+
+// ===== DESIGN (32 sets fixes, generé une fois en R) =====
+const POOL = [{"s": 1,"a":1,"fr":2,"ps":3,"ni":4,"eq":1,"sc":3,"lr":"2 months","ls":"5 people","li":"DCP","le":"None","lc":"30"},{"s": 1,"a":2,"fr":3,"ps":3,"ni":1,"eq":1,"sc":3,"lr":"6 months","ls":"5 people","li":"None","le":"None","lc":"30"},{"s": 1,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s": 2,"a":1,"fr":4,"ps":4,"ni":1,"eq":2,"sc":4,"lr":"Permanent","ls":"10 people","li":"None","le":"Participation rights","lc":"50"},{"s": 2,"a":2,"fr":3,"ps":1,"ni":3,"eq":3,"sc":2,"lr":"6 months","ls":"None","li":"Processing facility","le":"Women priority access","lc":"20"},{"s": 2,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s": 3,"a":1,"fr":3,"ps":3,"ni":1,"eq":3,"sc":4,"lr":"6 months","ls":"5 people","li":"None","le":"Women priority access","lc":"50"},{"s": 3,"a":2,"fr":2,"ps":1,"ni":2,"eq":2,"sc":2,"lr":"2 months","ls":"None","li":"Frigo","le":"Participation rights","lc":"20"},{"s": 3,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s": 4,"a":1,"fr":4,"ps":2,"ni":3,"eq":3,"sc":1,"lr":"Permanent","ls":"2 people","li":"Processing facility","le":"Women priority access","lc":"10"},{"s": 4,"a":2,"fr":1,"ps":4,"ni":2,"eq":2,"sc":3,"lr":"None","ls":"10 people","li":"Frigo","le":"Participation rights","lc":"30"},{"s": 4,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s": 5,"a":1,"fr":1,"ps":4,"ni":1,"eq":4,"sc":3,"lr":"None","ls":"10 people","li":"None","le":"Social network","lc":"30"},{"s": 5,"a":2,"fr":4,"ps":3,"ni":4,"eq":1,"sc":2,"lr":"Permanent","ls":"5 people","li":"DCP","le":"None","lc":"20"},{"s": 5,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s": 6,"a":1,"fr":2,"ps":1,"ni":1,"eq":4,"sc":3,"lr":"2 months","ls":"None","li":"None","le":"Social network","lc":"30"},{"s": 6,"a":2,"fr":4,"ps":2,"ni":4,"eq":2,"sc":1,"lr":"Permanent","ls":"2 people","li":"DCP","le":"Participation rights","lc":"10"},{"s": 6,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s": 7,"a":1,"fr":3,"ps":4,"ni":2,"eq":2,"sc":4,"lr":"6 months","ls":"10 people","li":"Frigo","le":"Participation rights","lc":"50"},{"s": 7,"a":2,"fr":3,"ps":3,"ni":4,"eq":3,"sc":1,"lr":"6 months","ls":"5 people","li":"DCP","le":"Women priority access","lc":"10"},{"s": 7,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s": 8,"a":1,"fr":2,"ps":3,"ni":3,"eq":4,"sc":1,"lr":"2 months","ls":"5 people","li":"Processing facility","le":"Social network","lc":"10"},{"s": 8,"a":2,"fr":4,"ps":4,"ni":4,"eq":3,"sc":3,"lr":"Permanent","ls":"10 people","li":"DCP","le":"Women priority access","lc":"30"},{"s": 8,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s": 9,"a":1,"fr":2,"ps":3,"ni":4,"eq":2,"sc":2,"lr":"2 months","ls":"5 people","li":"DCP","le":"Participation rights","lc":"20"},{"s": 9,"a":2,"fr":2,"ps":2,"ni":2,"eq":2,"sc":1,"lr":"2 months","ls":"2 people","li":"Frigo","le":"Participation rights","lc":"10"},{"s": 9,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":10,"a":1,"fr":1,"ps":2,"ni":4,"eq":4,"sc":4,"lr":"None","ls":"2 people","li":"DCP","le":"Social network","lc":"50"},{"s":10,"a":2,"fr":4,"ps":2,"ni":1,"eq":3,"sc":3,"lr":"Permanent","ls":"2 people","li":"None","le":"Women priority access","lc":"30"},{"s":10,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":11,"a":1,"fr":2,"ps":2,"ni":2,"eq":1,"sc":2,"lr":"2 months","ls":"2 people","li":"Frigo","le":"None","lc":"20"},{"s":11,"a":2,"fr":3,"ps":4,"ni":3,"eq":1,"sc":4,"lr":"6 months","ls":"10 people","li":"Processing facility","le":"None","lc":"50"},{"s":11,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":12,"a":1,"fr":1,"ps":3,"ni":2,"eq":1,"sc":3,"lr":"None","ls":"5 people","li":"Frigo","le":"None","lc":"30"},{"s":12,"a":2,"fr":2,"ps":2,"ni":3,"eq":1,"sc":3,"lr":"2 months","ls":"2 people","li":"Processing facility","le":"None","lc":"30"},{"s":12,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":13,"a":1,"fr":3,"ps":3,"ni":3,"eq":2,"sc":2,"lr":"6 months","ls":"5 people","li":"Processing facility","le":"Participation rights","lc":"20"},{"s":13,"a":2,"fr":2,"ps":1,"ni":2,"eq":3,"sc":4,"lr":"2 months","ls":"None","li":"Frigo","le":"Women priority access","lc":"50"},{"s":13,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":14,"a":1,"fr":2,"ps":1,"ni":3,"eq":1,"sc":3,"lr":"2 months","ls":"None","li":"Processing facility","le":"None","lc":"30"},{"s":14,"a":2,"fr":3,"ps":2,"ni":1,"eq":2,"sc":2,"lr":"6 months","ls":"2 people","li":"None","le":"Participation rights","lc":"20"},{"s":14,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":15,"a":1,"fr":3,"ps":3,"ni":1,"eq":4,"sc":4,"lr":"6 months","ls":"5 people","li":"None","le":"Social network","lc":"50"},{"s":15,"a":2,"fr":1,"ps":2,"ni":4,"eq":2,"sc":3,"lr":"None","ls":"2 people","li":"DCP","le":"Participation rights","lc":"30"},{"s":15,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":16,"a":1,"fr":1,"ps":2,"ni":3,"eq":4,"sc":3,"lr":"None","ls":"2 people","li":"Processing facility","le":"Social network","lc":"30"},{"s":16,"a":2,"fr":3,"ps":1,"ni":2,"eq":3,"sc":3,"lr":"6 months","ls":"None","li":"Frigo","le":"Women priority access","lc":"30"},{"s":16,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":17,"a":1,"fr":2,"ps":3,"ni":4,"eq":1,"sc":4,"lr":"2 months","ls":"5 people","li":"DCP","le":"None","lc":"50"},{"s":17,"a":2,"fr":4,"ps":4,"ni":2,"eq":1,"sc":4,"lr":"Permanent","ls":"10 people","li":"Frigo","le":"None","lc":"50"},{"s":17,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":18,"a":1,"fr":3,"ps":4,"ni":4,"eq":1,"sc":3,"lr":"6 months","ls":"10 people","li":"DCP","le":"None","lc":"30"},{"s":18,"a":2,"fr":1,"ps":4,"ni":4,"eq":3,"sc":2,"lr":"None","ls":"10 people","li":"DCP","le":"Women priority access","lc":"20"},{"s":18,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":19,"a":1,"fr":1,"ps":3,"ni":2,"eq":3,"sc":4,"lr":"None","ls":"5 people","li":"Frigo","le":"Women priority access","lc":"50"},{"s":19,"a":2,"fr":4,"ps":4,"ni":2,"eq":1,"sc":3,"lr":"Permanent","ls":"10 people","li":"Frigo","le":"None","lc":"30"},{"s":19,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":20,"a":1,"fr":4,"ps":1,"ni":3,"eq":2,"sc":3,"lr":"Permanent","ls":"None","li":"Processing facility","le":"Participation rights","lc":"30"},{"s":20,"a":2,"fr":4,"ps":1,"ni":1,"eq":2,"sc":4,"lr":"Permanent","ls":"None","li":"None","le":"Participation rights","lc":"50"},{"s":20,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":21,"a":1,"fr":4,"ps":2,"ni":2,"eq":4,"sc":1,"lr":"Permanent","ls":"2 people","li":"Frigo","le":"Social network","lc":"10"},{"s":21,"a":2,"fr":1,"ps":2,"ni":1,"eq":3,"sc":4,"lr":"None","ls":"2 people","li":"None","le":"Women priority access","lc":"50"},{"s":21,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":22,"a":1,"fr":4,"ps":3,"ni":1,"eq":4,"sc":1,"lr":"Permanent","ls":"5 people","li":"None","le":"Social network","lc":"10"},{"s":22,"a":2,"fr":4,"ps":2,"ni":3,"eq":1,"sc":4,"lr":"Permanent","ls":"2 people","li":"Processing facility","le":"None","lc":"50"},{"s":22,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":23,"a":1,"fr":3,"ps":2,"ni":2,"eq":1,"sc":2,"lr":"6 months","ls":"2 people","li":"Frigo","le":"None","lc":"20"},{"s":23,"a":2,"fr":3,"ps":3,"ni":2,"eq":2,"sc":1,"lr":"6 months","ls":"5 people","li":"Frigo","le":"Participation rights","lc":"10"},{"s":23,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":24,"a":1,"fr":4,"ps":3,"ni":1,"eq":4,"sc":3,"lr":"Permanent","ls":"5 people","li":"None","le":"Social network","lc":"30"},{"s":24,"a":2,"fr":4,"ps":1,"ni":4,"eq":2,"sc":2,"lr":"Permanent","ls":"None","li":"DCP","le":"Participation rights","lc":"20"},{"s":24,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":25,"a":1,"fr":2,"ps":4,"ni":3,"eq":3,"sc":1,"lr":"2 months","ls":"10 people","li":"Processing facility","le":"Women priority access","lc":"10"},{"s":25,"a":2,"fr":4,"ps":4,"ni":3,"eq":1,"sc":2,"lr":"Permanent","ls":"10 people","li":"Processing facility","le":"None","lc":"20"},{"s":25,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":26,"a":1,"fr":3,"ps":2,"ni":3,"eq":1,"sc":4,"lr":"6 months","ls":"2 people","li":"Processing facility","le":"None","lc":"50"},{"s":26,"a":2,"fr":2,"ps":2,"ni":1,"eq":3,"sc":2,"lr":"2 months","ls":"2 people","li":"None","le":"Women priority access","lc":"20"},{"s":26,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":27,"a":1,"fr":3,"ps":1,"ni":4,"eq":4,"sc":4,"lr":"6 months","ls":"None","li":"DCP","le":"Social network","lc":"50"},{"s":27,"a":2,"fr":4,"ps":3,"ni":2,"eq":3,"sc":1,"lr":"Permanent","ls":"5 people","li":"Frigo","le":"Women priority access","lc":"10"},{"s":27,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":28,"a":1,"fr":1,"ps":3,"ni":1,"eq":3,"sc":2,"lr":"None","ls":"5 people","li":"None","le":"Women priority access","lc":"20"},{"s":28,"a":2,"fr":1,"ps":4,"ni":2,"eq":4,"sc":2,"lr":"None","ls":"10 people","li":"Frigo","le":"Social network","lc":"20"},{"s":28,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":29,"a":1,"fr":4,"ps":1,"ni":2,"eq":4,"sc":2,"lr":"Permanent","ls":"None","li":"Frigo","le":"Social network","lc":"20"},{"s":29,"a":2,"fr":2,"ps":4,"ni":1,"eq":4,"sc":2,"lr":"2 months","ls":"10 people","li":"None","le":"Social network","lc":"20"},{"s":29,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":30,"a":1,"fr":1,"ps":3,"ni":3,"eq":4,"sc":2,"lr":"None","ls":"5 people","li":"Processing facility","le":"Social network","lc":"20"},{"s":30,"a":2,"fr":3,"ps":1,"ni":2,"eq":4,"sc":3,"lr":"6 months","ls":"None","li":"Frigo","le":"Social network","lc":"30"},{"s":30,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":31,"a":1,"fr":2,"ps":4,"ni":1,"eq":4,"sc":1,"lr":"2 months","ls":"10 people","li":"None","le":"Social network","lc":"10"},{"s":31,"a":2,"fr":1,"ps":3,"ni":3,"eq":2,"sc":4,"lr":"None","ls":"5 people","li":"Processing facility","le":"Participation rights","lc":"50"},{"s":31,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"},{"s":32,"a":1,"fr":3,"ps":2,"ni":4,"eq":4,"sc":1,"lr":"6 months","ls":"2 people","li":"DCP","le":"Social network","lc":"10"},{"s":32,"a":2,"fr":1,"ps":4,"ni":3,"eq":3,"sc":1,"lr":"None","ls":"10 people","li":"Processing facility","le":"Women priority access","lc":"10"},{"s":32,"a":3,"fr":1,"ps":1,"ni":1,"eq":1,"sc":4,"lr":"None","ls":"None","li":"None","le":"None","lc":"50"}];
+
+// ===== ÉTAT DE L'APPLICATION =====
+let state = {
+  bloc: [],
+  currentIdx: 0,
+  reponses: {},
+  enqueteur: '',
+  pecheur: '',
+  timestamp: ''
+};
+
+// ===== NAVIGATION =====
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screenId).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function checkConsent() {
+  document.getElementById('btn-start').disabled = !document.getElementById('consent').checked;
+}
+
+function checkSociodem() {
+  const e = document.getElementById('enqueteur').value.trim();
+  const p = document.getElementById('pecheur').value.trim();
+  document.getElementById('btn-sociodem').disabled = !(e.length > 0 && p.length > 0);
+}
+
+// ===== TIRAGE ALÉATOIRE DE 10 SETS SUR 32 =====
+function tirerBloc() {
+  const allSets = [...new Set(POOL.map(r => r.s))]; // 1..32
+  const choisis = shuffleArray(allSets).slice(0, 10);
+  choisis.sort((a, b) => a - b);
+  const bloc = [];
+  choisis.forEach((setId, newIdx) => {
+    const rows = POOL.filter(r => r.s === setId);
+    rows.forEach(r => {
+      bloc.push({ ...r, s: newIdx + 1, s_orig: r.s });
+    });
+  });
+  return bloc;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ===== DÉMARRAGE DES CHOIX =====
+function startChoices() {
+  state.enqueteur = document.getElementById('enqueteur').value.trim();
+  state.pecheur   = document.getElementById('pecheur').value.trim();
+  state.timestamp = new Date().toISOString();
+  state.bloc      = tirerBloc();
+  state.currentIdx = 0;
+  state.reponses   = {};
+  goTo('choices');
+  renderSet();
+}
+
+// ===== RENDU DES CARTES =====
+const ATTR_ICONS = {
+  fr: '🎣', ps: '👁', ni: '🏗', eq: '⚖', sc: '💰'
+};
+const ATTR_NAMES = {
+  fr: 'Restrictions de Pêche',
+  ps: 'Surveillance',
+  ni: 'Infrastructure',
+  eq: 'Équité',
+  sc: 'Coût de surveillance'
+};
+const IMG_MAP = {
+  fr: ['restrictionu.png','restriction_1.jpg','restriction_2.jpg','sans_restriction.jpg'],
+  ps: ['pas_pop.jpg','2_persone.png','personnes_2.jpg','plusieurs_p.png'],
+  ni: ['BLANCC.jpg','frigo.jpg','sechages.jpg','DCP.jpg'],
+  eq: ['sans_pop.jpg','locoaux.jpg','femmes1.jpg','reso.png'],
+  sc: ['cost_10.jpg','cost_20.jpg','cost_30.jpg','cost_50.jpg']
+};
+
+function imgSrc(attr, lvl) {
+  const idx = parseInt(lvl) - 1;
+  const file = IMG_MAP[attr][idx] || IMG_MAP[attr][0];
+  return 'images/' + file;
+}
+
+function renderSet() {
+  const sets = [...new Set(state.bloc.map(r => r.s))];
+  const total = sets.length;
+  const idx   = state.currentIdx;
+  const setId = sets[idx];
+  const rows  = state.bloc.filter(r => r.s === setId).sort((a,b) => a.a - b.a);
+
+  // Barre de progression
+  const pct = Math.round((idx / total) * 100);
+  const bar = document.getElementById('progress-bar');
+  bar.style.width = pct + '%';
+  bar.textContent = pct + '%';
+
+  document.getElementById('set-title').textContent = 'Scénario ' + (idx + 1) + ' sur ' + total;
+
+  const container = document.getElementById('cartes-container');
+  container.innerHTML = '';
+
+  rows.forEach(row => {
+    const isSQ       = row.a === 3;
+    const isSelected = state.reponses[setId] === row.a;
+    const div = document.createElement('div');
+    div.className = 'carte' + (isSQ ? ' sq' : '') + (isSelected ? ' selected' : '');
+    div.onclick = () => selectAlt(setId, row.a);
+
+    const titleText = isSQ ? '🏠 STATU QUO' : 'OPTION ' + ['A','B','C'][row.a - 1];
+    let html = '<div class="carte-title">' + titleText + '</div>';
+
+    [['fr','lr'],['ps','ls'],['ni','li'],['eq','le'],['sc','lc']].forEach(([key, lkey]) => {
+      html += '<div class="attr">';
+      html += '<div class="attr-name">' + ATTR_ICONS[key] + ' ' + ATTR_NAMES[key] + '</div>';
+      html += '<img class="attr-img" src="' + imgSrc(key, row[key]) + '" onerror="this.style.display=\'none\'" alt="">';
+      html += '<div class="attr-val">' + row[lkey] + (key==='sc' ? ' FC/mois' : '') + '</div>';
+      html += '</div>';
+    });
+
+    div.innerHTML = html;
+    container.appendChild(div);
+  });
+}
+
+function selectAlt(setId, alt) {
+  state.reponses[setId] = alt;
+  renderSet();
+}
+
+function nextSet() {
+  const sets   = [...new Set(state.bloc.map(r => r.s))];
+  const setId  = sets[state.currentIdx];
+  if (!state.reponses[setId]) {
+    alert('Merci de choisir une option avant de continuer.');
+    return;
+  }
+  if (state.currentIdx < sets.length - 1) {
+    state.currentIdx++;
+    renderSet();
+    window.scrollTo(0, 0);
+  } else {
+    goTo('difficultes');
+  }
+}
+
+function prevSet() {
+  if (state.currentIdx > 0) {
+    state.currentIdx--;
+    renderSet();
+    window.scrollTo(0, 0);
+  }
+}
+
+// ===== VALIDATION DES DIFFICULTÉS =====
+document.querySelectorAll('input[type=radio]').forEach(r => {
+  r.addEventListener('change', checkDifficultes);
+});
+
+function checkDifficultes() {
+  const ok = document.querySelector('input[name=comprehension]:checked') &&
+             document.querySelector('input[name=difficulte]:checked') &&
+             document.querySelector('input[name=realisme]:checked') &&
+             document.querySelector('input[name=strategie]:checked');
+  document.getElementById('btn-valider').disabled = !ok;
+}
+
+// ===== SAUVEGARDE =====
+function valider() {
+  saveData();
+  goTo('merci');
+}
+
+function buildRows() {
+  const rows = [];
+  Object.entries(state.reponses).forEach(([setId, chosenAlt]) => {
+    const row = state.bloc.find(r => r.s === parseInt(setId) && r.a === chosenAlt);
+    if (!row) return;
+    rows.push({
+      timestamp:      state.timestamp,
+      id_repondant:   state.pecheur,
+      enqueteur:      state.enqueteur,
+      ensemble_choix: row.s,
+      ensemble_orig:  row.s_orig,
+      alternative:    row.a,
+      fishing_restrictions:       row.fr,
+      participation_surveillance: row.ps,
+      new_infrastructure:         row.ni,
+      equity:                     row.eq,
+      surveillance_cost:          row.sc,
+      etiquette_restrictions:     row.lr,
+      etiquette_surveillance:     row.ls,
+      etiquette_infrastructure:   row.li,
+      etiquette_equite:           row.le,
+      etiquette_cost:             row.lc,
+      diff_comprehension: document.querySelector('input[name=comprehension]:checked')?.value || '',
+      diff_choix:         document.querySelector('input[name=difficulte]:checked')?.value || '',
+      diff_realisme:      document.querySelector('input[name=realisme]:checked')?.value || '',
+      diff_strategie:     document.querySelector('input[name=strategie]:checked')?.value || '',
+      diff_commentaires:  document.getElementById('commentaires').value.trim(),
+      date_enquete:       state.timestamp.slice(0,10),
+      heure_enquete:      state.timestamp.slice(11,19)
+    });
+  });
+  return rows;
+}
+
+function saveData() {
+  const rows = buildRows();
+  const existing = JSON.parse(localStorage.getItem('dce_dahari_data') || '[]');
+  existing.push(...rows);
+  localStorage.setItem('dce_dahari_data', JSON.stringify(existing));
+}
+
+// ===== EXPORT CSV =====
+function exportCSV() {
+  const all = JSON.parse(localStorage.getItem('dce_dahari_data') || '[]');
+  if (all.length === 0) { alert('Aucune donnée à exporter.'); return; }
+
+  const cols = Object.keys(all[0]);
+  const csv  = [cols.join(','),
+    ...all.map(row => cols.map(c => {
+      const v = String(row[c] ?? '').replace(/"/g, '""');
+      return v.includes(',') || v.includes('"') || v.includes('\n') ? '"' + v + '"' : v;
+    }).join(','))
+  ].join('\n');
+
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'DCE_DAHARI_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function newSurvey() {
+  document.getElementById('consent').checked = false;
+  document.getElementById('enqueteur').value = '';
+  document.getElementById('pecheur').value   = '';
+  document.getElementById('btn-start').disabled = true;
+  document.querySelectorAll('input[type=radio]').forEach(r => r.checked = false);
+  document.getElementById('commentaires').value = '';
+  document.getElementById('btn-valider').disabled = true;
+  state = { bloc:[], currentIdx:0, reponses:{}, enqueteur:'', pecheur:'', timestamp:'' };
+  goTo('intro');
+}
+
+// ===== SERVICE WORKER =====
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

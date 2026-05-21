@@ -1,0 +1,22 @@
+{
+  "name": "DCE DAHARI — Enquête AMP Anjouan",
+  "short_name": "DCE DAHARI",
+  "description": "Discrete Choice Experiment — Gouvernance AMP Anjouan",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0f4f8",
+  "theme_color": "#1e3a8a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "images/DAHARI.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "images/DAHARI.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
